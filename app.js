@@ -465,7 +465,7 @@ const btnScanQr = document.getElementById('btn-scan-qr');
 if (btnScanQr) {
     btnScanQr.addEventListener('click', async () => {
         if (!qrModal || !qrStatus || !qrReaderBox) {
-            alert('Błąd struktury HTML: brakuje elementu #modal-qr-scanner w index.html.');
+            alert('Brakuje elementu #modal-qr-scanner w index.html.');
             return;
         }
 
@@ -473,22 +473,32 @@ if (btnScanQr) {
         qrReaderBox.innerHTML = '';
 
         if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-            qrStatus.innerHTML = '<span style="color:#ff5252;">Przeglądarka zablokowała kamerę!</span><br>Strona musi być otwarta przez <b>https://</b> lub <b>http://localhost</b>.';
+            qrStatus.innerHTML = '<span style="color:#ff5252;">Przeglądarka zablokowała kamerę!</span><br>Upewnij się, że adres zaczyna się od <b>https://</b>.';
             return;
         }
 
-        if (!('BarcodeDetector' in window)) {
-            qrStatus.innerHTML = '<span style="color:#ff5252;">Twoja przeglądarka nie obsługuje wbudowanego skanera QR.</span><br>Otwórz stronę w Google Chrome lub Microsoft Edge.';
+        const hasNativeDetector = 'BarcodeDetector' in window;
+        const hasJsQr = typeof jsQR === 'function';
+        if (!hasNativeDetector && !hasJsQr) {
+            qrStatus.innerHTML = '<span style="color:#ff5252;">Brak modułu dekodowania QR.</span> Odśwież stronę (Ctrl+Shift+R).';
             return;
         }
 
         qrStatus.innerText = 'Zaakceptuj dostęp do kamery w oknie przeglądarki...';
 
         try {
-            activeCameraStream = await navigator.mediaDevices.getUserMedia({
-                video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } },
-                audio: false
-            });
+            let stream;
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } },
+                    audio: false
+                });
+            } catch (constraintErr) {
+                // Fallback dla kamerek USB/wirtualnych odrzucających facingMode
+                stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+            }
+
+            activeCameraStream = stream;
 
             const video = document.createElement('video');
             video.srcObject = activeCameraStream;
@@ -500,14 +510,28 @@ if (btnScanQr) {
 
             qrStatus.innerText = 'Skieruj kod QR z aplikacji DIAG DyżurIT na kamerkę';
 
-            const detector = new BarcodeDetector({ formats: ['qr_code'] });
+            const detector = hasNativeDetector ? new BarcodeDetector({ formats: ['qr_code'] }) : null;
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d', { willReadFrequently: true });
 
             qrScanTimer = setInterval(async () => {
                 if (video.readyState !== video.HAVE_ENOUGH_DATA) return;
                 try {
-                    const barcodes = await detector.detect(video);
-                    if (barcodes.length > 0) {
-                        const decodedText = barcodes[0].rawValue;
+                    let decodedText = null;
+
+                    if (detector) {
+                        const barcodes = await detector.detect(video);
+                        if (barcodes.length > 0) decodedText = barcodes[0].rawValue;
+                    } else if (hasJsQr) {
+                        canvas.width = video.videoWidth;
+                        canvas.height = video.videoHeight;
+                        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+                        const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                        const code = jsQR(imgData.data, imgData.width, imgData.height, { inversionAttempts: 'dontInvert' });
+                        if (code) decodedText = code.data;
+                    }
+
+                    if (decodedText) {
                         if (!decodedText.startsWith('DIAG1:')) {
                             qrStatus.innerText = 'Nierozpoznany kod QR. Użyj przycisku „Kod QR” w zakładce Historia.';
                             return;
@@ -526,7 +550,10 @@ if (btnScanQr) {
 
         } catch (err) {
             console.error('Błąd kamery:', err);
-            qrStatus.innerHTML = `<span style="color:#ff5252;">Nie udało się uruchomić kamery:</span> ${err.message}`;
+            const hint = err.name === 'NotReadableError'
+                ? 'Kamera jest zajęta przez inną aplikację (np. MS Teams).'
+                : 'Sprawdź uprawnienia kamery przy ikonie kłódki na pasku adresu.';
+            qrStatus.innerHTML = `<span style="color:#ff5252;">Błąd kamery (${err.name}):</span> ${err.message}<br>${hint}`;
         }
     });
 }
