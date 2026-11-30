@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="manifest" href="./manifest.json">
+    <title>DIAG DyżurIT - ewidencja</title>
+    
+    <!-- Biblioteki: Kompresja, QR, Excel -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    
+    <style>
+        :root { --bg: #121212; --card: #1e1e1e; --text: #e0e0e0; --primary: #007bff; --accent: #4caf50; --warning: #ff9800; }
+        body { font-family: system-ui, sans-serif; background: var(--bg); color: var(--text); padding: 15px; margin: 0; }
+        .card { background: var(--card); padding: 20px; border-radius: 12px; margin-bottom: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.3); }
+        h2, h3 { margin-top: 0; color: #fff; }
+        input, select, button { width: 100%; padding: 12px; margin-bottom: 12px; border-radius: 8px; border: 1px solid #333; background: #2a2a2a; color: white; box-sizing: border-box; font-size: 1rem; }
+        button { background: var(--primary); font-weight: bold; cursor: pointer; border: none; transition: 0.2s; }
+        button:hover { background: #0056b3; }
+        .btn-success { background: var(--accent); }
+        .btn-warning { background: var(--warning); color: #000; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        #qr-container { display: flex; justify-content: center; margin-top: 15px; background: white; padding: 10px; border-radius: 8px; display: none; }
+        #inp-end-other { display: none; margin-top: 10px; border-color: var(--primary); }
+        
+        /* Style dla tabeli i modala */
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 1000; align-items: center; justify-content: center; padding: 10px; box-sizing: border-box; }
+        .modal-content { background: var(--card); padding: 20px; border-radius: 12px; width: 100%; max-width: 800px; max-height: 90vh; display: flex; flex-direction: column; }
+        .table-wrapper { overflow-x: auto; margin-bottom: 15px; flex-grow: 1; border: 1px solid #333; border-radius: 8px; }
+        table { width: 100%; border-collapse: collapse; min-width: 600px; font-size: 0.9em; }
+        th, td { text-align: left; padding: 10px; border-bottom: 1px solid #333; }
+        th { background: #2a2a2a; color: var(--primary); position: sticky; top: 0; }
+        tr:hover { background: #222; }
+
+        /* Nawigacja okresów (belka z strzałkami) */
+        .period-bar { display: flex; align-items: center; justify-content: space-between; background: #2a2a2a; border: 1px solid #333; border-radius: 8px; padding: 6px 10px; flex-grow: 1; }
+        .period-btn { width: auto !important; margin: 0 !important; padding: 6px 14px; background: #383838; color: #fff; font-size: 1rem; border-radius: 6px; }
+        .period-btn:hover { background: var(--primary); }
+        .period-label-box { text-align: center; line-height: 1.2; }
+        .period-title { font-weight: bold; font-size: 1rem; color: #fff; }
+        .period-sub { font-size: 0.75rem; color: #999; }
+        .btn-delete-row { width: auto !important; margin: 0 !important; padding: 5px 10px; background: #c62828; color: #fff; border-radius: 6px; font-size: 0.85rem; }
+        .btn-delete-row:hover { background: #e53935; }
+    </style>
+</head>
+<body>
+
+    <!-- GŁÓWNY WIDOK -->
+    <div class="card">
+        <h2>Rejestracja Interwencji</h2>
+        <div class="grid">
+            <div>
+                <label>Początek:</label>
+                <input type="datetime-local" id="inp-start">
+            </div>
+            <div>
+                <label>Czas trwania:</label>
+                <select id="sel-duration"></select>
+                <input type="datetime-local" id="inp-end-other">
+            </div>
+        </div>
+        <input type="text" id="inp-client" placeholder="Klient (np. Szpital Wojewódzki)">
+        <input type="text" id="inp-comment" placeholder="Komentarz / Notatka">
+        <button id="btn-save" class="btn-success">Zapisz do bazy lokalnej</button>
+    </div>
+
+    <div id="androidImportZone" class="card" style="border: 2px dashed var(--accent); text-align: center;">
+        <h3 style="margin-bottom: 10px;">Synchronizacja z telefonem (DIAG DyżurIT)</h3>
+        <div class="grid">
+            <button type="button" id="btn-scan-qr" class="btn-success" style="margin-bottom: 0;">
+                📷 Skanuj kod QR z telefonu
+            </button>
+            <button type="button" id="androidImportBtn" style="background: #2a2a2a; border: 1px solid #555; margin-bottom: 0;">
+                📂 Wczytaj plik .json
+            </button>
+        </div>
+    
+        <input type="file" id="androidJsonInput" accept=".json,application/json" style="display: none;" />
+        <p style="margin: 10px 0 0; font-size: 12px; color: #888;">Kliknij „Skanuj kod QR”, aby sczytać dane kamerką laptopa, lub przeciągnij plik .json tutaj</p>
+        
+        <p style="margin-top: 10px; font-size: 12px;">
+            Nie masz jeszcze apki na telefonie? 
+            <a href="./DIAG-DyzurIT.apk" download style="color: var(--accent); font-weight: bold;">Pobierz DIAG DyżurIT (.apk)</a>
+        </p>
+    
+    </div>
+
+    <div class="card" style="border-left: 4px solid var(--primary);">
+        <h3>Twoje Ustawienia Wynagrodzenia</h3>
+        <label>Sposób wyliczania stawki:</label>
+        <select id="sel-rate-type">
+            <option value="HOURLY">Wpisuję stałą stawkę godzinową (Brutto)</option>
+            <option value="MONTHLY_BASE">Wpisuję pensję zasadniczą (automat z wymiaru godzin)</option>
+        </select>
+        <label id="lbl-rate-value">Stawka godzinowa (Brutto PLN):</label>
+        <input type="number" id="inp-rate-value" step="0.01" min="0" placeholder="np. 57.50">
+        <button id="btn-save-settings" class="btn-warning">Zapisz parametry rozliczeniowe</button>
+    </div>
+
+    <div class="card">
+        <h3>Podsumowanie Okresu</h3>
+            <div style="display: flex; gap: 10px; margin-bottom: 14px; align-items: stretch;">
+                <div class="period-bar">
+                    <button type="button" id="btn-prev-period" class="period-btn" title="Poprzedni okres">◀</button>
+                    <div class="period-label-box" id="lbl-current-period"></div>
+                    <button type="button" id="btn-next-period" class="period-btn" title="Następny okres">▶</button>
+                </div>
+                <button id="btn-open-history" style="margin-bottom: 0; white-space: nowrap; width: auto;">📜 Historia wpisów</button>
+            </div>
+        <div id="summary-stats" style="font-size: 1.1em; line-height: 1.6;"></div>
+    </div>
+
+    <!-- MODAL (WYSKAKUJĄCE OKIENKO Z HISTORIĄ) -->
+    <div id="modal-history" class="modal-overlay">
+        <div class="modal-content">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                <h3 style="margin: 0;">Historia Interwencji</h3>
+                <button id="btn-close-modal" style="width: auto; margin: 0; padding: 5px 15px; background: #555;">X Zamknij</button>
+            </div>
+            
+            <div class="period-bar" style="margin-bottom: 12px; flex-grow: 0;">
+                <button type="button" id="btn-modal-prev-period" class="period-btn" title="Poprzedni okres">◀</button>
+                <div class="period-label-box" id="lbl-modal-period"></div>
+                <button type="button" id="btn-modal-next-period" class="period-btn" title="Następny okres">▶</button>
+            </div>
+            
+            <div class="table-wrapper">
+                <table id="history-table">
+                    <thead>
+                        <tr>
+                            <th>Data (Dyżur)</th>
+                            <th>Początek</th>
+                            <th>Koniec</th>
+                            <th>Min (150%)</th>
+                            <th>Min (200%)</th>
+                            <th>Klient</th>
+                            <th>Komentarz</th>
+                            <th style="text-align: center;">Akcje</th>
+                        </tr>
+                    </thead>
+                    <tbody id="history-table-body">
+                        <!-- Wiersze generowane dynamicznie -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <button id="btn-export-excel" class="btn-success">Pobierz Tabelę jako plik Excel (.xlsx)</button>
+            <button id="btn-export-json" style="background: #2a2a2a; border: 1px solid #555; margin-bottom: 0;">💾 Kopia bazy (.json)</button>
+        </div>
+    </div>
+
+    <!-- MODAL SKANERA QR -->
+    <div id="modal-qr-scanner" class="modal-overlay">
+        <div class="modal-content" style="max-width: 450px; text-align: center;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                <h3 style="margin: 0;">Przyłóż ekran telefonu do kamerki</h3>
+                <button id="btn-close-qr" style="width: auto; margin: 0; padding: 5px 15px; background: #555;">X</button>
+            </div>
+            <div id="qr-reader" style="width: 100%; border-radius: 8px; overflow: hidden; background: #000;"></div>
+            <p id="qr-status" style="font-size: 0.9em; color: #aaa; margin-top: 10px;">Inicjalizacja kamery...</p>
+        </div>
+    </div>
+
+    <script type="module" src="app.js"></script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('./sw.js');
+        }
+    </script>
+
+</body>
+</html>
