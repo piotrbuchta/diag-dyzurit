@@ -1,15 +1,25 @@
 {
+  "id": "./",
   "name": "DIAG DyżurIT — Rozliczenia",
   "short_name": "DyżurIT",
+  "description": "Rozliczenie dyżurów IT z danych aplikacji DIAG DyżurIT. Dane zostają tylko na tym komputerze.",
+  "lang": "pl",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#121212",
-  "theme_color": "#1e1e1e",
+  "background_color": "#0E1626",
+  "theme_color": "#0E1626",
   "icons": [
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ],
+  "file_handlers": [
     {
-      "src": "./icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png"
+      "action": "./index.html",
+      "accept": { "application/json": [".json"] },
+      "icons": [{ "src": "./icon-512.png", "sizes": "512x512", "type": "image/png" }],
+      "launch_type": "single-client"
     }
-  ]
+  ],
+  "launch_handler": { "client_mode": "focus-existing" }
 }

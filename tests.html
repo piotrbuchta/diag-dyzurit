@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Testy zasad DyżurIT</title>
+<style>
+  body { font-family: system-ui, sans-serif; background: #0E1626; color: #fff; padding: 16px; }
+  .ok { color: #81c784; } .fail { color: #ef9a9a; font-weight: bold; }
+  li { margin: 2px 0; font-size: 14px; } h1 { font-size: 20px; }
+  #summary { font-size: 18px; margin: 12px 0; }
+</style>
+</head>
+<body>
+<h1>Testy zasad rozliczeń (port testów z aplikacji Android)</h1>
+<p style="color:#8FA3BF">Wymaga strefy czasowej Europe/Warsaw (jak testy w aplikacji). Strefa przeglądarki: <b id="tz"></b></p>
+<div id="summary"></div>
+<ul id="out"></ul>
+<script type="module">
+import * as R from './rules.js';
+
+document.getElementById('tz').textContent = Intl.DateTimeFormat().resolvedOptions().timeZone;
+const out = document.getElementById('out');
+let passed = 0, failed = 0;
+function eq(actual, expected, label) {
+  const a = JSON.stringify(actual), e = JSON.stringify(expected);
+  const ok = a === e;
+  ok ? passed++ : failed++;
+  const li = document.createElement('li');
+  li.className = ok ? 'ok' : 'fail';
+  li.textContent = `${ok ? '✓' : '✗'} ${label}` + (ok ? '' : ` — oczekiwano ${e}, jest ${a}`);
+  out.appendChild(li);
+}
+const ms = (y, mo, d, h, mi = 0) => new Date(y, mo - 1, d, h, mi).getTime();
+const stop = (s, e) => { const r = R.calculateRates(s, R.roundEnd(s, e)); return [r.min150, r.min200]; };
+const entry = (shiftDate, min150, min200) => ({ uuid: `${shiftDate}-${min150}-${min200}`, shiftDate, startTime: 0, endTime: 1, min150, min200, client: 'Klient' });
+
+// --- OnCallRulesTest ---
+const s = ms(2026, 12, 2, 22, 0);
+eq(R.roundEnd(s, s + 5 * 60000), s + 30 * 60000, 'zaokrąglenie: 5 min -> 30 min');
+eq(R.roundEnd(s, s + 31 * 60000), s + 45 * 60000, 'zaokrąglenie: 31 min -> 45 min');
+eq(R.roundEnd(s, s + 45 * 60000), s + 45 * 60000, 'zaokrąglenie: 45 min -> 45 min');
+
+eq(stop(ms(2026, 11, 30, 6, 40), ms(2026, 11, 30, 7, 0)), [20, 0], 'pn 6:40, reszta to praca');
+eq(stop(ms(2026, 12, 1, 6, 50), ms(2026, 12, 1, 6, 55)), [10, 0], 'zaokr. do 7:20');
+eq(stop(ms(2026, 12, 2, 16, 30), ms(2026, 12, 2, 17, 45)), [45, 0], 'śr 16:30–17:45');
+eq(stop(ms(2026, 12, 2, 21, 0), ms(2026, 12, 2, 23, 0)), [60, 60], 'śr 21–23');
+eq(stop(ms(2026, 12, 2, 10, 0), ms(2026, 12, 2, 11, 0)), [0, 0], 'praca zasadnicza');
+eq(stop(ms(2026, 12, 4, 21, 0), ms(2026, 12, 5, 8, 0)), [60, 600], 'pt 21 -> sb 8');
+eq(stop(ms(2026, 12, 5, 5, 30), ms(2026, 12, 5, 7, 30)), [0, 120], 'sb 6–7 też 200%');
+eq(stop(ms(2026, 12, 6, 23, 0), ms(2026, 12, 7, 7, 30)), [60, 420], 'pn 6–7 -> 150%');
+eq(stop(ms(2026, 11, 10, 17, 0), ms(2026, 11, 11, 7, 0)), [300, 540], 'noc przed świętem');
+eq(stop(ms(2026, 11, 11, 10, 0), ms(2026, 11, 11, 11, 0)), [0, 60], 'święto w dzień');
+eq(stop(ms(2026, 11, 11, 17, 0), ms(2026, 11, 12, 7, 0)), [60, 780], 'dzień po święcie: 6–7 -> 150%');
+eq(stop(ms(2026, 12, 24, 10, 0), ms(2026, 12, 24, 11, 0)), [0, 60], 'Wigilia');
+
+eq(R.rateAt(ms(2026, 12, 2, 10, 0)), 0, 'rateAt: śr, praca zasadnicza');
+eq(R.rateAt(ms(2026, 12, 2, 18, 0)), 150, 'rateAt: śr wieczór');
+eq(R.rateAt(ms(2026, 12, 3, 6, 30)), 150, 'rateAt: cz 6–7');
+eq(R.rateAt(ms(2026, 12, 2, 23, 0)), 200, 'rateAt: noc');
+eq(R.rateAt(ms(2026, 12, 5, 12, 0)), 200, 'rateAt: sobota');
+eq(R.rateAt(ms(2026, 11, 11, 12, 0)), 200, 'rateAt: święto');
+
+eq(R.resolveShiftDate(ms(2026, 12, 26, 3, 0)), '2026-12-25', 'dzień dyżurowy: sb 3:00 -> pt');
+eq(R.resolveShiftDate(ms(2026, 12, 26, 7, 0)), '2026-12-26', 'dzień dyżurowy: 7:00 -> ten sam dzień');
+eq(R.easterSunday(2026), '2026-04-05', 'Wielkanoc 2026');
+eq(R.easterSunday(2027), '2027-03-28', 'Wielkanoc 2027');
+
+// --- PayRulesTest ---
+eq(R.workingDays('2026-12'), 21, 'dni robocze: grudzień 2026');
+eq(R.workingDays('2026-08'), 21, 'dni robocze: sierpień 2026 (15.08 w sobotę)');
+eq(R.workingDays('2026-11'), 20, 'dni robocze: listopad 2026');
+eq(R.workingDays('2027-01'), 19, 'dni robocze: styczeń 2027');
+
+eq(R.hourlyRateGr(672000, '2026-12'), 4000, 'stawka 6720 / 168 h = 40,00');
+eq(R.hourlyRateGr(600000, '2026-12'), 3571, 'stawka 6000 / 168 h = 35,71');
+eq(R.hourlyRateGr(700000, '2027-01'), 4605, 'stawka 7000 / 152 h = 46,05');
+
+eq(R.allowanceForGr('2026-12-02'), 10500, 'ryczałt: środa');
+eq(R.allowanceForGr('2026-12-04'), 10500, 'ryczałt: piątek');
+eq(R.allowanceForGr('2026-12-05'), 15000, 'ryczałt: sobota');
+eq(R.allowanceForGr('2026-11-11'), 15000, 'ryczałt: święto w środę');
+eq(R.allowanceForGr('2026-12-24'), 15000, 'ryczałt: Wigilia');
+
+let r = R.computeEarnings([entry('2026-12-02', 60, 30)], ['2026-12-02'], 672000);
+eq([r.pay150Gr, r.pay200Gr, r.allowanceTotalGr, r.totalGr, r.netGr, r.interventions], [6000, 4000, 10500, 20500, 13530, 1], 'rozliczenie: jeden dzień roboczy');
+
+r = R.computeEarnings([entry('2026-12-05', 0, 120), entry('2026-12-10', 60, 0)], ['2026-12-04', '2026-12-05', '2026-12-06'], 672000);
+eq([r.interventions, r.workdayCount, r.dayOffCount, r.allowanceTotalGr, r.pay200Gr, r.totalGr, r.netGr], [1, 1, 2, 40500, 16000, 56500, 37290], 'rozliczenie: weekend, ryczałt także bez interwencji');
+
+r = R.computeEarnings([entry('2026-11-30', 60, 0), entry('2026-12-01', 60, 0)], ['2026-11-30', '2026-12-01'], 672000);
+eq([r.rates.length, r.rates[0].month, r.rates[0].workingHours, r.pay150Gr], [1, '2026-12', 168, 12000], 'rozliczenie: wymiar z miesiąca okresu');
+
+r = R.computeEarnings([entry('2026-12-25', 60, 0), entry('2026-12-26', 60, 0)], ['2026-12-25', '2026-12-26'], 760000);
+eq([r.rates.map((x) => x.month), r.pay150Gr], [['2026-12', '2027-01'], 14286], 'rozliczenie: przełom dwóch okresów');
+
+r = R.computeEarnings([entry('2026-12-02', 60, 0)], ['2026-12-02'], null);
+eq([r.pay150Gr, r.totalGr], [null, 10500], 'rozliczenie: bez pensji tylko ryczałt');
+
+eq(R.billingPeriodOf('2026-11-26'), '2026-12', 'okres: 26.11 -> grudzień');
+eq(R.billingPeriodOf('2026-12-25'), '2026-12', 'okres: 25.12 -> grudzień');
+eq(R.billingPeriodOf('2026-12-26'), '2027-01', 'okres: 26.12 -> styczeń');
+const days = R.daysOfBillingPeriod('2026-12');
+eq([days[0], days[days.length - 1], days.length], ['2026-11-26', '2026-12-25', 30], 'dni okresu grudzień 2026');
+
+eq(R.lastWeekendFriday('2026-12-07'), '2026-12-04', 'ostatni weekend: poniedziałek');
+eq(R.lastWeekendFriday('2026-12-11'), '2026-12-04', 'ostatni weekend: piątek -> poprzedni');
+eq(R.lastWeekendFriday('2026-12-05'), '2026-12-04', 'ostatni weekend: sobota -> bieżący');
+eq(R.lastWeekendFriday('2026-12-06'), '2026-12-04', 'ostatni weekend: niedziela -> bieżący');
+
+const sum = R.summarizeByShiftDay([entry('2026-12-05', 0, 60), entry('2026-12-02', 30, 0), entry('2026-12-05', 0, 45)]);
+eq([sum.map((x) => x.date), sum[1].count, sum[1].min150 + sum[1].min200], [['2026-12-02', '2026-12-05'], 2, 105], 'grupowanie po dniu dyżurowym');
+
+eq(R.isDayOff('2026-12-26'), true, 'dzień wolny: 26.12');
+eq(R.isDayOff('2026-12-28'), false, 'dzień roboczy: 28.12');
+
+// --- dodatkowe (PWA) ---
+eq(R.parseSalaryToGrosze('6 500,50'), 650050, 'pensja „6 500,50”');
+eq(R.parseSalaryToGrosze('6500.5'), 650050, 'pensja „6500.5”');
+eq(R.parseSalaryToGrosze('abc'), null, 'pensja błędna');
+eq(R.formatMoney(1234567), '12 345,67 zł', 'format kwoty');
+eq(R.normalizeImported(['u1', '2026-12-02', 1, 2, 30, 0, ' Klient ', '']).client, 'Klient', 'import wiersza QR');
+eq(R.normalizeImported({ uuid: 'u2', startTime: 5, endTime: null }), null, 'import: trwająca interwencja odrzucona');
+eq(R.toExportJsonObject({ uuid: 'u', shiftDate: '2026-12-24', startTime: 1, endTime: 2, min150: 0, min200: 30, client: 'K', comment: '' }).isWeekend, false, 'eksport: isWeekend bez świąt (kontrakt)');
+
+document.getElementById('summary').innerHTML = failed === 0
+  ? `<span class="ok">Wszystkie testy przeszły: ${passed}</span>`
+  : `<span class="fail">Nie przeszło: ${failed}</span> · przeszło: ${passed}`;
+document.title = failed === 0 ? `OK ${passed}` : `FAIL ${failed}`;
+</script>
+</body>
+</html>
