@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Instrukcja DIAG DyżurIT</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: krótka, rzeczowa instrukcja dla informatyków
+   IDEA strona wygląda jak sama aplikacja – granatowy ekran, pomarańczowy plus, karty
+   PICTURE prawdziwe ekrany aplikacji w ramkach telefonu, przy każdym kroku
+   COLOUR granat #0e1626 (tło), karty #172238, pomarańcz #f15a15 (akcje), jasny błękit #85b7eb
+   TYPE Inter 700 + Inter
+   LAYOUT laptop: tekst po lewej, ekrany po prawej w każdej sekcji; telefon: tytuł, ekran, kroki */
+:root{color-scheme:dark;--bg:#0e1626;--card:#172238;--raised:#22314e;--line:#24324d;--ink:#fff;--mut:#9fb1c9;--acc:#85b7eb;--or:#f15a15;--navy:#102b58}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+a{color:var(--acc)}
+img{max-width:100%;display:block}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.hero{background:var(--navy);border-bottom:1px solid #1d3a6a;position:relative;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+.hero .phone{max-height:520px;object-fit:cover;object-position:top}
+.plus{position:absolute;right:-90px;bottom:-120px;width:460px;opacity:.07;pointer-events:none}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.brand svg{width:34px;height:34px}
+.brand b{font-size:20px;font-weight:700}
+.brand b span{color:var(--or)}
+h1{font-size:clamp(32px,4.6vw,50px);line-height:1.05;letter-spacing:-.02em;margin:0 0 16px;text-wrap:balance}
+.lead{font-size:18px;color:#d6e2f2;max-width:34em;margin:0 0 24px}
+.btns{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:14px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 22px;border-radius:999px;font-weight:600;text-decoration:none;font-size:16px}
+.btn.main{background:var(--or);color:#fff}
+.btn.alt{border:1.5px solid #3d5a86;color:#fff}
+.btn:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.small{font-size:14px;color:var(--mut)}
+.shots{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.phone{border-radius:26px;overflow:hidden;border:6px solid #050a14;background:#050a14;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.tile{border-radius:20px;overflow:hidden;border:1px solid var(--line)}
+figure{margin:0}
+figcaption{font-size:14px;color:var(--mut);margin-top:8px}
+nav.toc{position:sticky;top:0;z-index:5;background:rgba(14,22,38,.94);border-bottom:1px solid var(--line);backdrop-filter:blur(6px)}
+nav.toc .wrap{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);scrollbar-width:none}
+nav.toc a{flex:none;text-decoration:none;color:#d6e2f2;font-size:14px;font-weight:500;padding:8px 14px;border-radius:999px;background:var(--card)}
+nav.toc a:hover{background:var(--raised)}
+section.sec{border-bottom:1px solid var(--line)}
+.sec .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+.sec.rev .wrap{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr)}
+.sec.rev .txt{order:2}
+h2{font-size:clamp(26px,3vw,34px);line-height:1.1;letter-spacing:-.015em;margin:0 0 12px}
+h3{font-size:18px;margin:22px 0 8px}
+p{margin:0 0 12px;max-width:62ch}
+ol,ul{margin:0 0 12px;padding-left:22px;max-width:62ch}
+li{margin-bottom:8px}
+li::marker{color:var(--or);font-weight:700}
+.key{color:#fff;font-weight:600}
+.note{background:var(--card);border-radius:16px;padding:14px 18px;margin:16px 0 0;font-size:15px;color:#d6e2f2;max-width:62ch}
+.note b{color:var(--or)}
+code{background:var(--raised);padding:2px 7px;border-radius:6px;font-size:14px;overflow-wrap:anywhere}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;margin-top:8px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mut);font-weight:500;font-size:14px}
+td.r{white-space:nowrap;font-weight:700}
+.c150{color:#fac775}.c200{color:#f7c1c1}.c0{color:var(--mut)}
+.faq{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px;grid-column:1/-1}
+.faq div{background:var(--card);border-radius:18px;padding:16px 18px}
+.faq b{display:block;margin-bottom:6px}
+.faq p{font-size:15px;color:#d6e2f2;margin:0}
+footer{padding:28px max(5vw,16px);color:var(--mut);font-size:14px;text-align:center}
+@media(max-width:820px){.hero .wrap,.sec .wrap,.sec.rev .wrap{grid-template-columns:minmax(0,1fr)}.sec.rev .txt{order:0}.shots{max-width:520px}}
+@media(max-width:420px){.shots{gap:10px}.phone{border-width:4px;border-radius:20px}}
+</style>
+</head>
+<body>
+
+<header class="hero band">
+  <svg class="plus" viewBox="0 0 24 24" aria-hidden="true"><path fill="#f15a15" d="M10,2h4a1,1 0,0 1,1 1v6h6a1,1 0,0 1,1 1v4a1,1 0,0 1,-1 1h-6v6a1,1 0,0 1,-1 1h-4a1,1 0,0 1,-1 -1v-6h-6a1,1 0,0 1,-1 -1v-4a1,1 0,0 1,1 -1h6v-6a1,1 0,0 1,1 -1z"/></svg>
+  <div class="wrap">
+    <div>
+      <div class="brand">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#f15a15" d="M10,2h4a1,1 0,0 1,1 1v6h6a1,1 0,0 1,1 1v4a1,1 0,0 1,-1 1h-6v6a1,1 0,0 1,-1 1h-4a1,1 0,0 1,-1 -1v-6h-6a1,1 0,0 1,-1 -1v-4a1,1 0,0 1,1 -1h6v-6a1,1 0,0 1,1 -1z"/></svg>
+        <b>DIAG Dyżur<span>IT</span></b>
+      </div>
+      <h1>Ewidencja godzin dyżurowych w telefonie</h1>
+      <p class="lead">Klikasz START, gdy zaczynasz interwencję, i STOP, gdy kończysz. Aplikacja sama liczy minuty po 150% i 200%, przypisuje je do dnia dyżuru i okresu rozliczeniowego, a na koniec miesiąca przekazuje wszystko do rozliczenia.</p>
+      <div class="btns">
+        <a class="btn main" href="https://piotrbuchta.github.io/diag-dyzurit/DIAG-DyzurIT.apk">Pobierz aplikację (APK)</a>
+        <a class="btn alt" href="https://piotrbuchta.github.io/diag-dyzurit/">Strona rozliczeń (PWA)</a>
+      </div>
+      <p class="small">Wersja 1.5 · Android 8.0 lub nowszy · dane zapisywane tylko w Twoim telefonie</p>
+    </div>
+    <div class="shots">
+      <figure><img class="phone" src="img/pulpit.webp" width="540" height="1200" alt="Pulpit aplikacji z trwającą interwencją i licznikiem czasu"></figure>
+      <figure><img class="tile" src="img/widgety-w-trakcie.webp" width="540" height="445" alt="Widżety DyżurIT w trakcie interwencji"><figcaption>Widżety na ekranie głównym – START i STOP jednym stuknięciem.</figcaption></figure>
+    </div>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Spis treści"><div class="wrap">
+  <a href="#instalacja">Instalacja</a><a href="#widzet">Widżet</a><a href="#centralka">Telefon z centralki</a><a href="#pulpit">Pulpit</a><a href="#historia">Historia</a><a href="#podsumowanie">Podsumowanie i eksport</a><a href="#kalkulator">Kalkulator</a><a href="#zasady">Jak liczymy</a><a href="#problemy">Gdy coś nie działa</a>
+</div></nav>
+
+<section class="sec band" id="instalacja"><div class="wrap">
+  <div class="txt">
+    <h2>Instalacja</h2>
+    <p>Aplikacji nie ma w Sklepie Play – instalujesz ją z pliku. Zajmuje to minutę.</p>
+    <ol>
+      <li>Na telefonie otwórz link <a href="https://piotrbuchta.github.io/diag-dyzurit/DIAG-DyzurIT.apk">piotrbuchta.github.io/diag-dyzurit/DIAG-DyzurIT.apk</a> i pobierz plik.</li>
+      <li>Otwórz pobrany plik (z powiadomienia o pobraniu albo w aplikacji <span class="key">Pliki → Pobrane</span>).</li>
+      <li><span class="key">Zgoda na instalację z nieznanych źródeł:</span> Android zapyta, czy przeglądarka (lub menedżer plików) może instalować aplikacje. Stuknij <span class="key">Ustawienia</span>, włącz <span class="key">Zezwalaj z tego źródła</span>, wróć i stuknij <span class="key">Zainstaluj</span>.</li>
+      <li>Jeśli pojawi się ostrzeżenie Google Play Protect, wybierz instalację mimo to (zwykle <span class="key">Więcej szczegółów → Zainstaluj mimo to</span>). Android ostrzega, bo nie zna aplikacji spoza Sklepu Play.</li>
+      <li>Dodaj widżet: przytrzymaj palec na pustym miejscu ekranu głównego → <span class="key">Widżety</span> → <span class="key">DIAG DyżurIT</span> → wybierz rozmiar i przeciągnij na ekran.</li>
+    </ol>
+    <p class="note"><b>Aktualizacja:</b> pobierz plik z tego samego linku i zainstaluj na obecną wersję. Twoje wpisy zostają.</p>
+  </div>
+  <figure><img class="tile" src="img/widgety.webp" width="540" height="445" alt="Trzy rozmiary widżetu DyżurIT w stanie Gotowy"><figcaption>Do wyboru trzy widżety: pełny 2×2, sam przycisk 1×1 i pasek 4×1.</figcaption></figure>
+</div></section>
+
+<section class="sec band rev" id="widzet"><div class="wrap">
+  <div class="txt">
+    <h2>Widżet: START i STOP</h2>
+    <ul>
+      <li><span class="key">▶ START</span> – interwencja się zaczyna, wszystkie widżety dostają pomarańczową ramkę i licznik czasu.</li>
+      <li><span class="key">■ STOP</span> – interwencja się kończy i otwiera się aplikacja, żeby wpisać klienta.</li>
+      <li>Czas jest zaokrąglany: minimum 30 minut, powyżej w górę do pełnych 15 minut.</li>
+      <li>Stuknięcie w widżet poza przyciskiem otwiera aplikację.</li>
+      <li>Każdy widżet możesz powiększać i zmniejszać – układ dopasuje się sam. Na dole pełnego widżetu widać podsumowanie bieżącego okresu.</li>
+    </ul>
+    <p class="note"><b>Kliknięty przez pomyłkę?</b> W aplikacji, na karcie „W trakcie”, stuknij <span class="key">Anuluj</span> – wpis zniknie.</p>
+  </div>
+  <figure><img class="tile" src="img/widgety-w-trakcie.webp" width="540" height="445" alt="Widżety w trakcie interwencji z licznikiem 00:43 i przyciskiem STOP"><figcaption>W trakcie interwencji: licznik, godzina startu i dzień dyżuru.</figcaption></figure>
+</div></section>
+
+<section class="sec band" id="centralka"><div class="wrap">
+  <div class="txt">
+    <h2>Belka po telefonie z centralki</h2>
+    <p>Gdy odbierzesz połączenie z centralki dyżurowej <span class="key">22 589 58 99</span>, u góry ekranu pojawi się belka <span class="key">„Rozpocząć interwencję?”</span>. Stuknij <span class="key">▶ Rozpocznij interwencję</span> – czas liczy się od momentu odebrania, więc możesz to zrobić także po rozmowie.</p>
+    <h3>Jak włączyć</h3>
+    <ol>
+      <li>W aplikacji stuknij koło zębate <span class="key">⚙</span> w prawym górnym rogu.</li>
+      <li>Włącz <span class="key">Połączenia z centralki</span> i zgódź się na: stan telefonu, rejestr połączeń (bez niego Android nie podaje numeru dzwoniącego) i powiadomienia.</li>
+      <li>Stuknij <span class="key">Pokaż powiadomienie testowe</span> – jeśli belka się pokaże, wszystko działa.</li>
+    </ol>
+    <ul>
+      <li>Belka pojawia się dopiero <span class="key">po odebraniu</span>, nie podczas dzwonienia. Nieodebrane i odrzucone połączenia jej nie wywołują.</li>
+      <li>Połączenie oczekujące (w trakcie innej rozmowy) nie przerywa rozmowy – propozycja pojawi się po jej zakończeniu, jeśli faktycznie odebrałeś centralkę.</li>
+      <li>Aplikacja nie zapisuje i nigdzie nie wysyła numerów – sprawdza tylko, czy dzwoni centralka.</li>
+    </ul>
+  </div>
+  <div class="shots">
+    <figure><img class="tile" src="img/belka.webp" width="540" height="625" alt="Powiadomienie Połączenie z centralki z przyciskiem Rozpocznij interwencję"><figcaption>Belka w trakcie rozmowy.</figcaption></figure>
+    <figure><img class="phone" src="img/ustawienia.webp" width="540" height="1200" alt="Okno ustawień z przełącznikiem Połączenia z centralki"><figcaption>Ustawienia (⚙).</figcaption></figure>
+  </div>
+</div></section>
+
+<section class="sec band rev" id="pulpit"><div class="wrap">
+  <div class="txt">
+    <h2>Pulpit</h2>
+    <p>Pierwsza zakładka. Liczba na ikonie mówi, ile wpisów czeka na uzupełnienie.</p>
+    <ul>
+      <li><span class="key">Trwająca interwencja</span> – licznik na żywo i aktualna stawka. <span class="key">Zakończ</span> działa jak STOP na widżecie, <span class="key">Anuluj</span> usuwa przypadkowy start.</li>
+      <li><span class="key">Zakończone interwencje</span> – wpisz klienta i stuknij pomarańczowe <span class="key">✓</span>. Wpis przechodzi do Historii. Komentarz jest opcjonalny.</li>
+      <li>Menu <span class="key">⋮</span> na karcie: zmiana godzin albo usunięcie wpisu.</li>
+      <li>Przycisk <span class="key">+</span> – interwencja dodana ręcznie, gdy zapomniałeś o widżecie. Ustawiasz start, a koniec podpowiada się sam na start + 30 minut (możesz go zmienić). Na dole okna widać od razu wynik po zaokrągleniu i minuty 150% / 200%.</li>
+    </ul>
+    <p class="note"><b>Ważne:</b> do rozliczenia trafiają tylko wpisy z wpisanym klientem.</p>
+  </div>
+  <div class="shots">
+    <figure><img class="phone" src="img/pulpit.webp" width="540" height="1200" alt="Pulpit: karta W trakcie i karty do uzupełnienia"><figcaption>Pulpit z trwającą interwencją.</figcaption></figure>
+    <figure><img class="phone" src="img/dodawanie.webp" width="540" height="1200" alt="Okno Dodaj interwencję z polami Start i Koniec"><figcaption>Ręczne dodawanie (+).</figcaption></figure>
+  </div>
+</div></section>
+
+<section class="sec band" id="historia"><div class="wrap">
+  <div class="txt">
+    <h2>Historia</h2>
+    <ul>
+      <li>Zapisane interwencje pogrupowane według dni dyżuru, od najnowszych. Weekendy i święta są wyróżnione na czerwono.</li>
+      <li>Stuknij wiersz, żeby go rozwinąć: zmienisz klienta, komentarz, godziny albo usuniesz wpis.</li>
+      <li>Kolorowa kropka pokazuje stawkę: żółta – 150%, czerwona – 200%.</li>
+      <li>Miesiące zmieniasz <span class="key">przesuwając palcem w bok</span> albo strzałkami na dole. Tak samo działają Podsumowanie i Kalkulator.</li>
+    </ul>
+  </div>
+  <figure><img class="phone" src="img/historia.webp" width="540" height="1200" alt="Historia z rozwiniętym wpisem do edycji" style="max-width:300px"></figure>
+</div></section>
+
+<section class="sec band rev" id="podsumowanie"><div class="wrap">
+  <div class="txt">
+    <h2>Podsumowanie i eksport</h2>
+    <ul>
+      <li>Suma okresu: liczba interwencji, łączny czas, minuty 150% i 200% oraz zestawienie dzień po dniu.</li>
+      <li><span class="key">Kod QR</span> – pokaż go kamerce laptopa na <a href="https://piotrbuchta.github.io/diag-dyzurit/">stronie rozliczeń</a>; przenosi wpisy z wybranego okresu.</li>
+      <li><span class="key">Eksport…</span> – plik JSON z tego miesiąca albo <span class="key">wszystkiego</span>. Pełny eksport to także kopia zapasowa.</li>
+      <li><span class="key">Import z pliku JSON</span> – przywraca wpisy z kopii (np. na nowym telefonie). Wpisy, które już są, zostaną pominięte.</li>
+    </ul>
+    <p class="note"><b>Okres rozliczeniowy</b> trwa od 26. dnia miesiąca do 25. następnego – „Grudzień” to 26.11–25.12.</p>
+  </div>
+  <figure><img class="phone" src="img/podsumowanie.webp" width="540" height="1200" alt="Podsumowanie grudnia z przyciskami Kod QR i Eksport" style="max-width:300px"></figure>
+</div></section>
+
+<section class="sec band" id="kalkulator"><div class="wrap">
+  <div class="txt">
+    <h2>Kalkulator</h2>
+    <ol>
+      <li>Wpisz pensję miesięczną brutto – zapamięta się tylko w Twoim telefonie.</li>
+      <li>Zaznacz w kalendarzu dni, w które miałeś dyżur. Domyślnie zaznaczone są dni z interwencjami; szybkie przyciski: <span class="key">Cały okres</span>, <span class="key">Wczoraj</span>, <span class="key">Ostatni weekend</span>.</li>
+      <li>Pod kalendarzem widzisz wynik: interwencje 150% i 200%, ryczałty za dni dyżuru, <span class="key">razem brutto</span> i <span class="key">na rękę</span>.</li>
+    </ol>
+    <p class="note"><b>„Na rękę”</b> to szacunek: brutto × 0,66 (pierwszy próg podatkowy). Dokładne rozliczenie robi dział płac.</p>
+  </div>
+  <div class="shots">
+    <figure><img class="phone" src="img/kalkulator.webp" width="540" height="1200" alt="Kalkulator z polem pensji i kalendarzem dni dyżurowych"><figcaption>Zaznaczanie dni.</figcaption></figure>
+    <figure><img class="phone" src="img/kalkulator-wynik.webp" width="540" height="1200" alt="Wynik kalkulatora: razem brutto 970 zł, na rękę 640,20 zł"><figcaption>Wynik z rozbiciem.</figcaption></figure>
+  </div>
+</div></section>
+
+<section class="sec band rev" id="zasady"><div class="wrap">
+  <div class="txt">
+    <h2>Jak liczymy godziny</h2>
+    <p>Stawka zależy od faktycznego dnia i godziny każdej minuty interwencji. Godziny pracy firmy to pn–pt 7:00–17:00.</p>
+    <div class="scroll"><table>
+      <thead><tr><th>Kiedy</th><th>Stawka</th></tr></thead>
+      <tbody>
+        <tr><td>Sobota, niedziela, święto – cała doba</td><td class="r c200">200%</td></tr>
+        <tr><td>Pn–pt 22:00–06:00</td><td class="r c200">200%</td></tr>
+        <tr><td>Pn–pt 06:00–07:00 i 17:00–22:00</td><td class="r c150">150%</td></tr>
+        <tr><td>Pn–pt 07:00–17:00 (praca zasadnicza)</td><td class="r c0">nie liczy się</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+  <div class="txt">
+    <h3>Dzień dyżuru i ryczałt</h3>
+    <ul>
+      <li>Dyżur w dzień roboczy trwa od 17:00 do 7:00 następnego dnia; w sobotę, niedzielę i święto od 7:00 do 7:00. Interwencja rozpoczęta przed 7:00 należy do dyżuru z poprzedniego dnia.</li>
+      <li>Święta liczone są automatycznie na każdy rok (także Wigilia). Firmowy dzień wolny to zwykły dzień roboczy.</li>
+      <li>Ryczałt za każdy dzień dyżuru, niezależnie od liczby interwencji: <span class="key">105 zł</span> dzień roboczy, <span class="key">150 zł</span> sobota, niedziela, święto.</li>
+    </ul>
+  </div>
+</div></section>
+
+<section class="band" id="problemy"><div class="wrap">
+  <h2>Gdy coś nie działa</h2>
+  <div class="faq">
+    <div><b>Belka po telefonie się nie pojawia</b><p>Sprawdź w ⚙, czy funkcja jest włączona, i użyj powiadomienia testowego. Na Xiaomi, Huawei i niektórych Samsungach wyłącz dla DIAG DyżurIT optymalizację baterii albo włącz „Autostart”.</p></div>
+    <div><b>Widżet pokazuje stare dane</b><p>Otwórz aplikację – widżety odświeżą się od razu. Po aktualizacji aplikacji czasem trzeba usunąć widżet i dodać go ponownie.</p></div>
+    <div><b>Zmieniam telefon</b><p>Podsumowanie → Eksport… → Eksport wszystkiego. Na nowym telefonie: Import z pliku JSON.</p></div>
+    <div><b>Zapomniałem kliknąć START</b><p>Na Pulpicie stuknij +, ustaw start – koniec podpowie się sam. Godziny każdego wpisu poprawisz w menu ⋮ albo w Historii.</p></div>
+  </div>
+</div></section>
+
+<footer>Zrzuty ekranu pokazują przykładowe dane. · DIAG DyżurIT 1.5 · Uwagi i błędy zgłaszaj autorowi aplikacji.</footer>
+
+</body>
+</html>

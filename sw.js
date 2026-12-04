@@ -1,7 +1,7 @@
 // DIAG DyżurIT – service worker: strona działa bez internetu.
 // Pliki strony: najpierw sieć (świeża wersja), awaryjnie kopia. Biblioteki z CDN: z kopii.
 // Service worker nie widzi danych użytkownika (IndexedDB) i niczego nie wysyła.
-const CACHE_NAME = 'dyzurit-pwa-v4';
+const CACHE_NAME = 'dyzurit-pwa-v5';
 const APP_FILES = ['./', './index.html', './app.js', './rules.js', './styles.css', './manifest.json', './icon.svg', './icon-512.png'];
 const CDN_FILES = [
     'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',
@@ -31,6 +31,7 @@ self.addEventListener('fetch', (event) => {
     if (req.method !== 'GET') return;
     const url = new URL(req.url);
     if (url.pathname.endsWith('.apk')) return; // duży plik – bez kopii
+    if (url.pathname.includes('/instrukcja/')) return; // instrukcja to osobna strona – zawsze prosto z serwera
 
     if (CDN_FILES.includes(req.url)) {
         event.respondWith(caches.match(req.url).then((hit) => hit || fetch(req).then((res) => {

@@ -1289,7 +1289,7 @@ function initPwa() {
 
     // Link do APK tylko wtedy, gdy plik leży obok strony
     fetch('./DIAG-DyzurIT.apk', { method: 'HEAD' })
-        .then((r) => { if (r.ok) $('#apk-card').classList.remove('hidden'); })
+        .then((r) => { if (r.ok) $('#apk-link').classList.remove('hidden'); })
         .catch(() => {});
 }
 
