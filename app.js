@@ -317,7 +317,6 @@ function renderResult() {
     parts.push('<hr class="divider">');
     parts.push(`<div class="result-total"><span class="label">${salaryGr ? 'Razem brutto' : 'Razem brutto (tylko ryczałt)'}</span><span class="value">${formatMoney(r.totalGr)}</span></div>`);
     parts.push(`<div class="result-total net"><span class="label">Na rękę (netto)</span><span class="value">${formatMoney(r.netGr)}</span></div>`);
-    parts.push(`<div class="rate-note" style="margin-top:2px">Netto szacunkowo: brutto × 0,66 (I próg podatkowy) – tak samo jak w aplikacji.</div>`);
 
     if (pendingInSelection > 0) {
         parts.push(`<div class="warn-text" style="margin-top:6px">⚠️ ${interventionsLabel(pendingInSelection)} z tych dni nie ma klienta i nie jest liczona – uzupełnij w Historii.</div>`);
