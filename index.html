@@ -37,6 +37,8 @@
             <button class="tab" data-tab="history" role="tab"><span class="ico">📁</span><span>Historia</span></button>
             <button class="tab" data-tab="sync" role="tab"><span class="ico">📲</span><span>Telefon</span><span class="badge hidden" id="sync-badge">!</span></button>
         </nav>
+        <button class="btn btn-primary install-btn hidden" id="btn-install"
+            title="Osobne okno, działa bez internetu, pliki .json z telefonu otwierasz dwuklikiem">⬇ Zainstaluj</button>
     </header>
 
     <main>
@@ -130,7 +132,7 @@
                             <span class="ico">📂</span><b>Wczytaj plik</b><span>dyzury-….json (można kilka naraz)</span>
                         </button>
                         <button class="sync-tile" id="btn-paste">
-                            <span class="ico">📋</span><b>Wklej</b><span>Tekst DIAG1:…, JSON albo obraz kodu · <kbd>Ctrl</kbd>+<kbd>V</kbd></span>
+                            <span class="ico">📋</span><b>Wklej <kbd>Ctrl</kbd>+<kbd>V</kbd></b><span>Tekst DIAG1:…, JSON albo obraz kodu</span>
                         </button>
                         <button class="sync-tile" id="btn-image">
                             <span class="ico">🖼️</span><b>Zdjęcie kodu QR</b><span>Zrzut ekranu lub zdjęcie kodu z telefonu</span>
@@ -141,55 +143,48 @@
                     <input type="file" id="file-image" accept="image/*" hidden>
                 </div>
 
+                <div class="card banner hidden" id="apk-card">
+                    <span class="banner-ico">📱</span>
+                    <div class="banner-text">
+                        <b>Nie masz jeszcze aplikacji DIAG DyżurIT na telefonie?</b>
+                        <span class="hint">Android · instalacja z pliku .apk (poza Google Play)</span>
+                    </div>
+                    <a class="btn btn-raised" href="./DIAG-DyzurIT.apk" download>⬇ Pobierz aplikację (.apk)</a>
+                </div>
+
                 <div class="card hidden" id="import-report"></div>
 
-                <div class="layout-2">
-                    <div class="stack">
-                        <div class="card" id="folder-card">
-                            <div class="card-title-row"><h3>📁 Folder importu</h3><span class="small" id="folder-status"></span></div>
-                            <p class="hint">Wskaż folder, do którego trafiają pliki z telefonu (np. <b>Pobrane</b> – tam zapisuje Quick Share / Udostępnianie w pobliżu, Phone Link albo poczta). Strona sama wczyta nowe pliki <b>dyzury-*.json</b> przy każdym otwarciu. Pliki czyta tylko ta przeglądarka – nic nie jest wysyłane.</p>
-                            <div class="btn-row" style="margin-top:10px">
-                                <button class="btn btn-raised" id="btn-folder-pick">Wybierz folder…</button>
-                                <button class="btn btn-outline hidden" id="btn-folder-check">Sprawdź teraz</button>
-                                <button class="btn btn-text hidden" id="btn-folder-forget">Zapomnij</button>
-                            </div>
-                            <p class="hint hidden" id="folder-unsupported" style="margin-top:8px">Ta przeglądarka nie obsługuje dostępu do folderów – użyj Chrome lub Edge.</p>
-                        </div>
-
-                        <div class="card">
-                            <h3>💡 Jak najwygodniej przesłać plik z telefonu</h3>
-                            <ol class="steps">
-                                <li><b>Quick Share</b> (Windows 10/11, aplikacja „Quick Share” od Google): w telefonie Eksport → zapisz plik → Udostępnij → Quick Share → Twój komputer. Plik ląduje w Pobranych – z ustawionym folderem importu wczyta się sam.</li>
-                                <li><b>Phone Link</b> (Łącze z telefonem): udostępnij plik do komputera albo przeciągnij go z okna Phone Link na tę stronę.</li>
-                                <li><b>Kod QR</b> – bez żadnych plików: jeden okres rozliczeniowy, kamerka laptopa.</li>
-                                <li><b>Kabel USB</b> – skopiuj plik z folderu Pobrane telefonu i przeciągnij tutaj.</li>
-                            </ol>
-                            <p class="hint" style="margin-top:8px">Eksport z telefonu zawiera tylko godziny, minuty i klientów – <b>nie zawiera pensji ani kwot</b>. Pensja istnieje tylko w telefonie i w tej przeglądarce.</p>
+                <div class="info-grid">
+                    <div class="card info-card" id="folder-card">
+                        <div class="card-title-row"><h3>📁 Folder importu</h3><span class="small" id="folder-status"></span></div>
+                        <p class="hint">Wskaż folder, do którego trafiają pliki z telefonu (np. <b>Pobrane</b> – tam zapisuje Quick Share, Phone Link albo poczta). Strona sama wczyta nowe pliki <b>dyzury-*.json</b> przy każdym otwarciu. Pliki czyta tylko ta przeglądarka – nic nie jest wysyłane.</p>
+                        <p class="hint hidden" id="folder-unsupported">Ta przeglądarka nie obsługuje dostępu do folderów – użyj Chrome lub Edge.</p>
+                        <div class="btn-row card-actions">
+                            <button class="btn btn-raised" id="btn-folder-pick">Wybierz folder…</button>
+                            <button class="btn btn-outline hidden" id="btn-folder-check">Sprawdź teraz</button>
+                            <button class="btn btn-text hidden" id="btn-folder-forget">Zapomnij</button>
                         </div>
                     </div>
 
-                    <div class="stack">
-                        <div class="card hidden" id="install-card">
-                            <h3>⬇ Zainstaluj stronę jako aplikację</h3>
-                            <p class="hint">Osobne okno, działa bez internetu, a pliki <b>.json</b> z telefonu można otwierać dwuklikiem („Otwórz za pomocą → DyżurIT”).</p>
-                            <button class="btn btn-primary btn-block" id="btn-install" style="margin-top:10px">Zainstaluj</button>
+                    <div class="card info-card">
+                        <h3>🗄 Dane tej strony</h3>
+                        <p class="hint" id="db-stats"></p>
+                        <p class="hint">Kopia ma format eksportu aplikacji – można ją wczytać z powrotem tutaj albo w telefonie (Podsumowanie → Import z pliku JSON). Nie zawiera pensji.</p>
+                        <div class="btn-row card-actions">
+                            <button class="btn btn-raised" id="btn-backup">💾 Kopia (.json)</button>
+                            <button class="btn btn-outline" id="btn-wipe">Usuń wszystko</button>
                         </div>
+                    </div>
 
-                        <div class="card">
-                            <h3>🗄 Dane tej strony</h3>
-                            <p class="hint" id="db-stats"></p>
-                            <div class="btn-row" style="margin-top:10px">
-                                <button class="btn btn-raised" id="btn-backup">💾 Kopia (.json)</button>
-                                <button class="btn btn-outline" id="btn-wipe">Usuń wszystko</button>
-                            </div>
-                            <p class="hint" style="margin-top:8px">Kopia ma format eksportu aplikacji – można ją wczytać z powrotem tutaj albo w telefonie (Podsumowanie → Import z pliku JSON). Nie zawiera pensji.</p>
-                        </div>
-
-                        <div class="card hidden" id="apk-card">
-                            <h3>📱 Aplikacja na telefon</h3>
-                            <p class="hint">Nie masz jeszcze DIAG DyżurIT na telefonie?</p>
-                            <a class="btn btn-raised btn-block" href="./DIAG-DyzurIT.apk" download style="margin-top:10px">Pobierz DIAG DyżurIT (.apk)</a>
-                        </div>
+                    <div class="card info-card wide">
+                        <h3>💡 Jak najwygodniej przesłać plik z telefonu</h3>
+                        <ol class="steps">
+                            <li><b>Quick Share</b> (Windows 10/11, aplikacja „Quick Share” od Google): w telefonie Eksport → zapisz plik → Udostępnij → Quick Share → Twój komputer. Plik ląduje w Pobranych – z ustawionym folderem importu wczyta się sam.</li>
+                            <li><b>Phone Link</b> (Łącze z telefonem): udostępnij plik do komputera albo przeciągnij go z okna Phone Link na tę stronę.</li>
+                            <li><b>Kod QR</b> – bez żadnych plików: jeden okres rozliczeniowy, kamerka laptopa.</li>
+                            <li><b>Kabel USB</b> – skopiuj plik z folderu Pobrane telefonu i przeciągnij tutaj.</li>
+                        </ol>
+                        <p class="hint" style="margin-top:8px">Eksport z telefonu zawiera tylko godziny, minuty i klientów – <b>nie zawiera pensji ani kwot</b>. Pensja istnieje tylko w telefonie i w tej przeglądarce.</p>
                     </div>
                 </div>
             </div>

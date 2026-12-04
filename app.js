@@ -1256,20 +1256,27 @@ function initPwa() {
         navigator.serviceWorker.register('./sw.js').catch((e) => console.warn('Service worker:', e));
     }
 
+    // Przycisk „Zainstaluj” w pasku menu – tylko gdy przeglądarka pozwala zainstalować stronę
     let installEvent = null;
+    const installBtn = $('#btn-install');
     window.addEventListener('beforeinstallprompt', (e) => {
         e.preventDefault();
         installEvent = e;
-        $('#install-card').classList.remove('hidden');
+        installBtn.classList.remove('hidden');
     });
-    $('#btn-install').addEventListener('click', async () => {
+    installBtn.addEventListener('click', async () => {
         if (!installEvent) return;
         installEvent.prompt();
-        await installEvent.userChoice;
-        installEvent = null;
-        $('#install-card').classList.add('hidden');
+        const { outcome } = await installEvent.userChoice;
+        if (outcome === 'accepted') {
+            installEvent = null;
+            installBtn.classList.add('hidden');
+        }
     });
-    window.addEventListener('appinstalled', () => $('#install-card').classList.add('hidden'));
+    window.addEventListener('appinstalled', () => {
+        installBtn.classList.add('hidden');
+        toast('Zainstalowano DyżurIT – pliki .json z telefonu możesz teraz otwierać dwuklikiem.');
+    });
 
     // Plik .json otwarty dwuklikiem / „Otwórz za pomocą” (zainstalowana strona, Chrome/Edge)
     if ('launchQueue' in window) {
