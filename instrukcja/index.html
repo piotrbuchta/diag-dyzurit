@@ -180,7 +180,7 @@ footer{padding:28px max(5vw,16px);color:var(--mut);font-size:14px;text-align:cen
   <div class="txt">
     <h2>Historia</h2>
     <ul>
-      <li>Zapisane interwencje pogrupowane według dni dyżuru, od najnowszych. Weekendy i święta są wyróżnione na czerwono.</li>
+      <li>Zapisane interwencje pogrupowane według dnia, w którym się odbyły, od najnowszych – poranna interwencja o 3:00 jest pod swoim dniem. Weekendy i święta są wyróżnione na czerwono.</li>
       <li>Stuknij wiersz, żeby go rozwinąć: zmienisz klienta, komentarz, godziny albo usuniesz wpis.</li>
       <li>Kolorowa kropka pokazuje stawkę: żółta – 150%, czerwona – 200%.</li>
       <li>Miesiące zmieniasz <span class="key">przesuwając palcem w bok</span> albo strzałkami na dole. Tak samo działają Podsumowanie i Kalkulator.</li>
@@ -193,7 +193,7 @@ footer{padding:28px max(5vw,16px);color:var(--mut);font-size:14px;text-align:cen
   <div class="txt">
     <h2>Podsumowanie i eksport</h2>
     <ul>
-      <li>Suma okresu: liczba interwencji, łączny czas, minuty 150% i 200% oraz zestawienie dzień po dniu.</li>
+      <li>Suma okresu: liczba interwencji, dni dyżurowe, łączny czas, minuty 150% i 200% oraz zestawienie dzień po dniu (według dnia wykonania).</li>
       <li><span class="key">Kod QR</span> – pokaż go kamerce laptopa na <a href="https://piotrbuchta.github.io/diag-dyzurit/">stronie rozliczeń</a>; przenosi wpisy z wybranego okresu.</li>
       <li><span class="key">Eksport…</span> – plik JSON z tego miesiąca albo <span class="key">wszystkiego</span>. Pełny eksport to także kopia zapasowa.</li>
       <li><span class="key">Import z pliku JSON</span> – przywraca wpisy z kopii (np. na nowym telefonie). Wpisy, które już są, zostaną pominięte.</li>
@@ -207,7 +207,7 @@ footer{padding:28px max(5vw,16px);color:var(--mut);font-size:14px;text-align:cen
   <div class="txt">
     <h2>Kalkulator</h2>
     <ol>
-      <li>Wpisz pensję miesięczną brutto – zapamięta się tylko w Twoim telefonie.</li>
+      <li>Wpisz pensję miesięczną brutto.</li>
       <li>Zaznacz w kalendarzu dni, w które miałeś dyżur. Domyślnie zaznaczone są dni z interwencjami; szybkie przyciski: <span class="key">Cały okres</span>, <span class="key">Wczoraj</span>, <span class="key">Ostatni weekend</span>.</li>
       <li>Pod kalendarzem widzisz wynik: interwencje 150% i 200%, ryczałty za dni dyżuru, <span class="key">razem brutto</span> i <span class="key">na rękę</span>.</li>
     </ol>
@@ -236,7 +236,7 @@ footer{padding:28px max(5vw,16px);color:var(--mut);font-size:14px;text-align:cen
   <div class="txt">
     <h3>Dzień dyżuru i ryczałt</h3>
     <ul>
-      <li>Dyżur w dzień roboczy trwa od 17:00 do 7:00 następnego dnia; w sobotę, niedzielę i święto od 7:00 do 7:00. Interwencja rozpoczęta przed 7:00 należy do dyżuru z poprzedniego dnia.</li>
+      <li>Dyżur w dzień roboczy trwa od 17:00 do 7:00 następnego dnia; w sobotę, niedzielę i święto od 7:00 do 7:00. Interwencja rozpoczęta przed 7:00 rozlicza się w dyżurze z poprzedniego dnia (okres rozliczeniowy i ryczałt), choć w Historii widzisz ją pod dniem, w którym się odbyła.</li>
       <li>Święta liczone są automatycznie na każdy rok (także Wigilia). Firmowy dzień wolny to zwykły dzień roboczy.</li>
       <li>Ryczałt za każdy dzień dyżuru, niezależnie od liczby interwencji: <span class="key">105 zł</span> dzień roboczy, <span class="key">150 zł</span> sobota, niedziela, święto.</li>
     </ul>
