@@ -19,7 +19,7 @@
 html{scroll-padding-top:72px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
 a{color:var(--acc)}
-img{max-width:100%;display:block}
+img{max-width:100%;height:auto;display:block}
 .band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
 .wrap{max-width:1180px;margin:0 auto}
 .hero{background:var(--navy);border-bottom:1px solid #1d3a6a;position:relative;overflow:hidden}
@@ -42,6 +42,7 @@ h1{font-size:clamp(32px,4.6vw,50px);line-height:1.05;letter-spacing:-.02em;margi
 .phone{border-radius:26px;overflow:hidden;border:6px solid #050a14;background:#050a14;box-shadow:0 18px 40px rgba(0,0,0,.35)}
 .tile{border-radius:20px;overflow:hidden;border:1px solid var(--line)}
 figure{margin:0}
+.sec .wrap>figure{width:100%;max-width:300px;justify-self:center}
 figcaption{font-size:14px;color:var(--mut);margin-top:8px}
 nav.toc{position:sticky;top:0;z-index:5;background:rgba(14,22,38,.94);border-bottom:1px solid var(--line);backdrop-filter:blur(6px)}
 nav.toc .wrap{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);scrollbar-width:none}
@@ -186,7 +187,7 @@ footer{padding:28px max(5vw,16px);color:var(--mut);font-size:14px;text-align:cen
       <li>Miesiące zmieniasz <span class="key">przesuwając palcem w bok</span> albo strzałkami na dole. Tak samo działają Podsumowanie i Kalkulator.</li>
     </ul>
   </div>
-  <figure><img class="phone" src="img/historia.webp" width="540" height="1200" alt="Historia z rozwiniętym wpisem do edycji" style="max-width:300px"></figure>
+  <figure><img class="phone" src="img/historia.webp" width="540" height="1200" alt="Historia z rozwiniętym wpisem do edycji"></figure>
 </div></section>
 
 <section class="sec band rev" id="podsumowanie"><div class="wrap">
@@ -200,7 +201,7 @@ footer{padding:28px max(5vw,16px);color:var(--mut);font-size:14px;text-align:cen
     </ul>
     <p class="note"><b>Okres rozliczeniowy</b> trwa od 26. dnia miesiąca do 25. następnego – „Grudzień” to 26.11–25.12.</p>
   </div>
-  <figure><img class="phone" src="img/podsumowanie.webp" width="540" height="1200" alt="Podsumowanie grudnia z przyciskami Kod QR i Eksport" style="max-width:300px"></figure>
+  <figure><img class="phone" src="img/podsumowanie.webp" width="540" height="1200" alt="Podsumowanie grudnia z przyciskami Kod QR i Eksport"></figure>
 </div></section>
 
 <section class="sec band" id="kalkulator"><div class="wrap">
