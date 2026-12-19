@@ -93,7 +93,7 @@ footer{padding:28px max(5vw,16px);color:var(--mut);font-size:14px;text-align:cen
         <a class="btn main" href="https://piotrbuchta.github.io/diag-dyzurit/DIAG-DyzurIT.apk">Pobierz aplikację (APK)</a>
         <a class="btn alt" href="https://piotrbuchta.github.io/diag-dyzurit/">Strona rozliczeń (PWA)</a>
       </div>
-      <p class="small">Wersja 1.6 · Android 8.0 lub nowszy · dane zapisywane tylko w Twoim telefonie</p>
+      <p class="small">Wersja 1.7 · Android 8.0 lub nowszy · dane zapisywane tylko w Twoim telefonie</p>
     </div>
     <div class="shots">
       <figure><img class="phone" src="img/pulpit.webp" width="540" height="1200" alt="Pulpit aplikacji z trwającą interwencją i licznikiem czasu"></figure>
@@ -117,7 +117,14 @@ footer{padding:28px max(5vw,16px);color:var(--mut);font-size:14px;text-align:cen
       <li>Jeśli pojawi się ostrzeżenie Google Play Protect, wybierz instalację mimo to (zwykle <span class="key">Więcej szczegółów → Zainstaluj mimo to</span>). Android ostrzega, bo nie zna aplikacji spoza Sklepu Play.</li>
       <li>Dodaj widżet: przytrzymaj palec na pustym miejscu ekranu głównego → <span class="key">Widżety</span> → <span class="key">DIAG DyżurIT</span> → wybierz rozmiar i przeciągnij na ekran.</li>
     </ol>
-    <p class="note"><b>Aktualizacja:</b> pobierz plik z tego samego linku i zainstaluj na obecną wersję. Twoje wpisy zostają.</p>
+    <h3>Aktualizacje</h3>
+    <p>Od wersji 1.7 aplikacja sama sprawdza, czy jest nowa wersja. Jeśli jest, u góry ekranu pojawi się baner <span class="key">Dostępna nowa wersja</span>:</p>
+    <ul>
+      <li><span class="key">Zaktualizuj</span> – aplikacja pobierze nową wersję i otworzy systemowe okno <span class="key">Aktualizuj</span>. Za pierwszym razem Android zapyta, czy DIAG DyżurIT może instalować aplikacje – włącz <span class="key">Zezwalaj z tego źródła</span> i wróć, instalacja ruszy sama. Twoje wpisy zostają.</li>
+      <li><span class="key">Nie teraz</span> – baner wróci najwcześniej za dobę.</li>
+      <li>Sprawdzić ręcznie możesz w <span class="key">⚙ → Sprawdź aktualizacje</span>; tam też widać numer wersji.</li>
+    </ul>
+    <p class="note"><b>Masz wersję 1.6 lub starszą?</b> Zaktualizuj ją jeszcze raz ręcznie: pobierz plik z linku powyżej i zainstaluj na obecną wersję. Kolejne aktualizacje przyjdą już same.</p>
   </div>
   <figure><img class="tile" src="img/widgety.webp" width="540" height="445" alt="Trzy rozmiary widżetu DyżurIT w stanie Gotowy"><figcaption>Do wyboru trzy widżety: pełny 2×2, sam przycisk 1×1 i pasek 4×1.</figcaption></figure>
 </div></section>
@@ -250,13 +257,14 @@ footer{padding:28px max(5vw,16px);color:var(--mut);font-size:14px;text-align:cen
   <h2>Gdy coś nie działa</h2>
   <div class="faq">
     <div><b>Belka po telefonie się nie pojawia</b><p>Sprawdź w ⚙, czy funkcja jest włączona, i użyj powiadomienia testowego. Na Xiaomi, Huawei i niektórych Samsungach wyłącz dla DIAG DyżurIT optymalizację baterii albo włącz „Autostart”.</p></div>
+    <div><b>Nie widzę banera z aktualizacją</b><p>Aplikacja sprawdza wersję przy otwarciu i potrzebuje internetu. Wybrałeś „Nie teraz”? Wejdź w ⚙ → Sprawdź aktualizacje. Jeśli pojawi się ostrzeżenie Google Play Protect, wybierz skanowanie albo instalację mimo to.</p></div>
     <div><b>Widżet pokazuje stare dane</b><p>Otwórz aplikację – widżety odświeżą się od razu. Po aktualizacji aplikacji czasem trzeba usunąć widżet i dodać go ponownie.</p></div>
     <div><b>Zmieniam telefon</b><p>Podsumowanie → Eksport… → Eksport wszystkiego. Na nowym telefonie: Import z pliku JSON.</p></div>
     <div><b>Zapomniałem kliknąć START</b><p>Na Pulpicie stuknij +, ustaw start – koniec podpowie się sam. Godziny każdego wpisu poprawisz w menu ⋮ albo w Historii.</p></div>
   </div>
 </div></section>
 
-<footer>Zrzuty ekranu pokazują przykładowe dane. · DIAG DyżurIT 1.6 · Uwagi i błędy zgłaszaj autorowi aplikacji.</footer>
+<footer>Zrzuty ekranu pokazują przykładowe dane. · DIAG DyżurIT 1.7 · Uwagi i błędy zgłaszaj autorowi aplikacji.</footer>
 
 </body>
 </html>
